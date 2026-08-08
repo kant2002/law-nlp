@@ -9,3 +9,5 @@ obj/
 launchSettings.json
 *.user
 /database
+/transitions.txt
+/transitions_kk.txt
