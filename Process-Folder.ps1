@@ -22,8 +22,12 @@ foreach ($line in Get-ChildItem $FilePath) {
     $name = $line.Name
     #Write-Host "Processing: $name"
     $transitions = $(dotnet run --no-build --configuration Release --no-launch-profile --project law-nlp-processor -- --file $line.FullName)
-    foreach ($transition in $transitions) {
-        Write-Output "$name|$transition"
+    if ($transitions -eq $null) {
+        Write-Output "$name|"
+    } else {
+        foreach ($transition in $transitions) {
+            Write-Output "$name|$transition"
+        }
     }
     $processedCount++
     if ($Count -and $processedCount -ge $Count) {
