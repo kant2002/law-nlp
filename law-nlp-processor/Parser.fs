@@ -45,9 +45,19 @@ let разобратьСтатусДокумента (узел: HtmlNode) =
     | false, false, true -> Новый
     | _ -> failwithf "Неизвестный статус документа: %s (%s)" (узел.InnerText()) (узел.ToString())
 
+let разобратьПереход (текст: string) =
+    //СозданниеДокумента (Бюллетень("Бюллетень", "Бюллетень", 2024)) // Пример, нужно реализовать разбор текста в ИдентификаторДокумента
+    текст
+
 let разобратьПереходы (узел: HtmlNode) =
+    let очиститьТекст (текст: string) =
+        let части = текст.Split([|" Зарегистрирован "|], StringSplitOptions.RemoveEmptyEntries)
+        let текст = String.Join(". Зарегистрирован ", части |> Array.map (fun s -> s.Trim()))
+        let части = текст.Split([|", зарегистрирован"|], StringSplitOptions.RemoveEmptyEntries)
+        let текст = String.Join(". Зарегистрирован", части |> Array.map (fun s -> s.Trim()))
+        текст
     let переходы = 
-        узел.InnerText().Split([|'.'|], StringSplitOptions.RemoveEmptyEntries)
+        (очиститьТекст (узел.InnerText())).Split([|'.'|], StringSplitOptions.RemoveEmptyEntries)
         |> Array.map (fun s -> s.Trim())
         |> Array.toList
     переходы |> List.fold (fun (коллектор: string list) переход ->
@@ -81,6 +91,7 @@ let разобратьПереходы (узел: HtmlNode) =
                 склеить последнийПереход "." переход
             | _ -> List.append коллектор [переход]
     ) []
+    |> List.map разобратьПереход
 
 let разобратьАдилетЗанКз (документ: HtmlDocument): ДокументАдилетЗанКз =
     let разборCss (селектор: string) (обработчик: HtmlNode -> 'a) =
