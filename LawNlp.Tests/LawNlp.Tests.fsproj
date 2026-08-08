@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Настройки.fs" />
+    <Compile Include="Переход.fs" />
     <Content Include="samples\kk\V1600014606.html" />
     <Content Include="samples\ru\V1600014592.html" />
     <Content Include="samples\ru\V1600014606.html" />
@@ -34,7 +36,5 @@
   <ItemGroup>
     <None Include="gold\*.txt" />
   </ItemGroup>
-
-  <ItemGroup />
 
 </Project>
