@@ -66,6 +66,12 @@ let разобратьПереход (текст: string) =
     elif текст.StartsWith("Указ", true, ruCulture) || текст.StartsWith("У К А З", true, ruCulture) then
         let (актор, дата, номерДокумента, комментарий, комментарий2) = парсингТроицы текст
         СозданниеДокумента (Указ(Должность актор, дата, номерДокумента))
+    elif текст.StartsWith("Бюллетень") then
+        let части = текст.Replace("Бюллетень", "").Split([|", "; "г. "|], StringSplitOptions.RemoveEmptyEntries)
+        let год = int (части[1].Trim())
+        let номер = части[2].Trim().Replace("№", "").Replace("N", "").Trim()
+        let статья = части[3].Trim()
+        Бюллетень(части[0].Trim(), год, номер, статья)
     else
         НеспецифицированныйПереход текст
 
