@@ -189,8 +189,23 @@ let разобратьАдилетЗанКз (документ: HtmlDocument): �
     let название = разборCss "h1" (fun у -> у.InnerText())
     let статус = разборCss ".status" разобратьСтатусДокумента
     let переходы = разборCss ".container_alpha.slogan p" разобратьПереходы
-    let контейнерТекста = разборCss ".container_gamma.text" (fun у -> у.InnerText())
-    { Название = название; Статус = статус; Переходы = переходы }
+    let контейнерТекста = разборCss ".container_gamma.text article" id
+    let (утверджения, _) = 
+        контейнерТекста.Elements() 
+        |> Seq.fold (fun (контейнер, создаватьНовыйЭлемент) узел ->
+            if узел.DirectInnerText() = "" then
+                (контейнер, создаватьНовыйЭлемент)
+            elif узел.Name() = "p" then
+                (контейнер @ [узел.DirectInnerText()], true)
+            elif узел.Name() = "span" || узел.Name() = "a" then
+                if создаватьНовыйЭлемент then
+                    (контейнер @ [узел.DirectInnerText()], false)
+                else
+                    let последний = List.last контейнер
+                    ((контейнер |> List.take (контейнер.Length - 1)) @ [последний + " " + узел.DirectInnerText()], false)
+            else // br
+                (контейнер, создаватьНовыйЭлемент)) ([], true)
+    { Название = название; Статус = статус; Переходы = переходы; Утверджения = утверджения }
 
 let разобратьHtmlАдилетЗанКз (html: string): ДокументАдилетЗанКз =
     let документ = HtmlDocument.Parse html
