@@ -11,6 +11,6 @@ How to get list of documents for given filter.
 
 Обработка базы данных
 ```
-.\Process-Folder.ps1 -FilePath "database\rus" | Out-File transitions.txt
-.\Process-Folder.ps1 -FilePath "database\kaz" | Out-File transitions_kk.txt
+.\Process-Folder.ps1 -FilePath "database\src\rus" | Out-File transitions.txt
+.\Process-Folder.ps1 -FilePath "database\src\kaz" | Out-File transitions_kk.txt
 ```
