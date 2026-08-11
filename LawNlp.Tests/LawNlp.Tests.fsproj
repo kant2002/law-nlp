@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="Настройки.fs" />
+    <Compile Include="КазахскиеДаты.fs" />
     <Compile Include="Переход.fs" />
     <Content Include="samples\kk\V1600014606.html" />
     <Content Include="samples\ru\V1600014592.html" />
