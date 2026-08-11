@@ -21,6 +21,7 @@ open System
 [<InlineDataAttribute("1999 жылғы 20 шілде", 1999, 7, 20)>]
 [<InlineDataAttribute("2022 жылғы 11 шiлдедегi", 2022, 7, 11)>]
 [<InlineDataAttribute("2022 жылғы 11 шілдедегі", 2022, 7, 11)>]
+[<InlineDataAttribute("2014 жылғы 3 шiлдедегі", 2014, 7, 3)>]
 [<InlineDataAttribute("2024 жылғы 1 шілдедегіi", 2024, 7, 1)>]
 [<InlineDataAttribute("2000 жылғы 21 қазан", 2000, 10, 21)>]
 [<InlineDataAttribute("2025 жылғы 28 қарашадағы", 2025, 11, 28)>]
