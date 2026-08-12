@@ -2,6 +2,8 @@
 open LawNlp.Модель
 open FSharp.Data
 open Argu
+open Parquet.FSharp
+open System.IO
 
 type HtmlCommandArguments =
     | Url of url: string
@@ -19,10 +21,21 @@ type FileCommandArguments =
             match this with
             | File _ -> "Specify a file path to process."
 
+type CacheCommandArguments =
+    | SourceDirectory of path: string
+    | Destination of path: string
+
+    interface IArgParserTemplate with
+        member this.Usage =
+            match this with
+            | SourceDirectory _ -> "Specify a source directory."
+            | Destination _ -> "Specify a destination Parquet file."
+
 type Arguments =
     | [<CliPrefix(CliPrefix.None)>] Html of ParseResults<HtmlCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] File of ParseResults<FileCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] Transition of ParseResults<FileCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] Cache of ParseResults<CacheCommandArguments>
 
     interface IArgParserTemplate with
         member s.Usage =
@@ -30,6 +43,7 @@ type Arguments =
             | Html _ -> "Process HTML data from a URL."
             | File _ -> "Process file"
             | Transition _ -> "Process transition file."
+            | Cache _ -> "Create cache file for a source directory"
 
 let распечататьПереходы (путьФайла: string) =
     let документ = HtmlDocument.Load путьФайла
@@ -70,6 +84,16 @@ let main argv =
             with
             | ex ->
                 printfn "%s" переход
-    | _ ->
-        printfn "Invalid arguments. Please specify either a HTML URL or a file path."
+    | Cache cacheResults ->
+        let директория = cacheResults.GetResult(CacheCommandArguments.SourceDirectory)
+        let финальныйПуть = cacheResults.GetResult(CacheCommandArguments.Destination)
+        let документы = 
+            System.IO.Directory.GetFiles директория
+            |> Array.map (fun путьФайла ->
+                let документ = HtmlDocument.Load путьФайла
+                let разобранныйДокумент = разобратьАдилетЗанКз документ
+                разобранныйДокумент
+            )
+        use файлДляЗаписи = File.OpenWrite(финальныйПуть)
+        ParquetSerializer.Serialize(документы, файлДляЗаписи)
     0
