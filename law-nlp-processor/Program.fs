@@ -21,6 +21,14 @@ type FileCommandArguments =
             match this with
             | File _ -> "Specify a file path to process."
 
+type TransitionCommandArguments =
+    | Source of path: string
+
+    interface IArgParserTemplate with
+        member this.Usage =
+            match this with
+            | Source _ -> "Specify a source path to process. Can be a file or directory."
+
 type CacheCommandArguments =
     | SourceDirectory of path: string
     | Destination of path: string
@@ -34,8 +42,9 @@ type CacheCommandArguments =
 type Arguments =
     | [<CliPrefix(CliPrefix.None)>] Html of ParseResults<HtmlCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] File of ParseResults<FileCommandArguments>
-    | [<CliPrefix(CliPrefix.None)>] Transition of ParseResults<FileCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] Transition of ParseResults<TransitionCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] Cache of ParseResults<CacheCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] Statement of ParseResults<TransitionCommandArguments>
 
     interface IArgParserTemplate with
         member s.Usage =
@@ -44,6 +53,7 @@ type Arguments =
             | File _ -> "Process file"
             | Transition _ -> "Process transition file."
             | Cache _ -> "Create cache file for a source directory"
+            | Statement _ -> "Process statement file."
 
 let распечататьПереходы (путьФайла: string) =
     let документ = HtmlDocument.Load путьФайла
@@ -70,10 +80,13 @@ let main argv =
         let путьФайла = fileResults.GetResult(FileCommandArguments.File)
         распечататьПереходы путьФайла
     | Transition transitionResults ->
-        let путьФайла = transitionResults.GetResult(FileCommandArguments.File)
-        let линии = System.IO.File.ReadAllLines путьФайла
-        for line in линии do
-            let переход = line.Split('|')[1]
+        let путьФайла = transitionResults.GetResult(TransitionCommandArguments.Source)
+        let файлы =
+            if not (File.Exists путьФайла) then
+                System.IO.Directory.GetFiles путьФайла
+            else
+                [|путьФайла|]
+        let обработать переход = 
             try
                 let типизированныйПереход = разобратьПереход переход
                 match типизированныйПереход with
@@ -84,6 +97,18 @@ let main argv =
             with
             | ex ->
                 printfn "%s" переход
+        for путьФайла in файлы do
+            if путьФайла.EndsWith(".txt") then
+                let линии = System.IO.File.ReadAllLines путьФайла
+                for line in линии do
+                    let переход = line.Split('|')[1]
+                    обработать переход
+            elif путьФайла.EndsWith(".parquet") then
+                use файлДляЧтения = File.OpenRead(путьФайла)
+                let документы = ParquetSerializer.Deserialize<ДокументАдилетЗанКз>(файлДляЧтения)
+                for документ in документы do
+                    for переход in документ.Переходы do
+                        обработать переход
     | Cache cacheResults ->
         let директория = cacheResults.GetResult(CacheCommandArguments.SourceDirectory)
         let финальныйПуть = cacheResults.GetResult(CacheCommandArguments.Destination)
@@ -96,4 +121,32 @@ let main argv =
             )
         use файлДляЗаписи = File.OpenWrite(финальныйПуть)
         ParquetSerializer.Serialize(документы, файлДляЗаписи)
+    | Statement statementResults ->
+        let путьФайла = statementResults.GetResult(TransitionCommandArguments.Source)
+        let файлы =
+            if not (File.Exists путьФайла) then
+                System.IO.Directory.GetFiles путьФайла
+            else
+                [|путьФайла|]
+        let обработать утверждение = 
+            try
+                let типизированноеУтверждение = разобратьУтверждение утверждение
+                match типизированноеУтверждение with
+                | НеспецифицированноеУтверждение _ ->
+                    printfn "%s" утверждение
+            with
+            | ex ->
+                printfn "%s" утверждение
+        for путьФайла in файлы do
+            if путьФайла.EndsWith(".txt") then
+                let линии = System.IO.File.ReadAllLines путьФайла
+                for line in линии do
+                    let переход = line.Split('|')[1]
+                    обработать переход
+            elif путьФайла.EndsWith(".parquet") then
+                use файлДляЧтения = File.OpenRead(путьФайла)
+                let документы = ParquetSerializer.Deserialize<ДокументАдилетЗанКз>(файлДляЧтения)
+                for документ in документы do
+                    for утверждение in документ.Утверджения do
+                        обработать утверждение
     0
