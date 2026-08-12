@@ -3,17 +3,33 @@ open LawNlp.Модель
 open FSharp.Data
 open Argu
 
-type Arguments =
-    | Html of url: string
+type HtmlCommandArguments =
+    | Url of url: string
+
+    interface IArgParserTemplate with
+        member this.Usage =
+            match this with
+            | Url _ -> "Specify a HTML URL."
+
+type FileCommandArguments =
     | File of path: string
-    | Transition of path: string
+
+    interface IArgParserTemplate with
+        member this.Usage =
+            match this with
+            | File _ -> "Specify a file path to process."
+
+type Arguments =
+    | [<CliPrefix(CliPrefix.None)>] Html of ParseResults<HtmlCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] File of ParseResults<FileCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] Transition of ParseResults<FileCommandArguments>
 
     interface IArgParserTemplate with
         member s.Usage =
             match s with
-            | Html _ -> "specify a HTML URL."
-            | File _ -> "specify a file path."
-            | Transition _ -> "specify a file path."
+            | Html _ -> "Process HTML data from a URL."
+            | File _ -> "Process file"
+            | Transition _ -> "Process transition file."
 
 let распечататьПереходы (путьФайла: string) =
     let документ = HtmlDocument.Load путьФайла
@@ -30,14 +46,17 @@ let main argv =
     let htmlOpt = results.TryGetResult Html
     let fileOpt = results.TryGetResult File
     let transitionOpt = results.TryGetResult Transition
-    match htmlOpt, fileOpt, transitionOpt with
-    | Some htmlUrl, None, None ->
-        let документ = HtmlDocument.Load htmlUrl
+    match results.GetSubCommand() with
+    | Html htmlResults ->
+        let url = htmlResults.GetResult(HtmlCommandArguments.Url)
+        let документ = HtmlDocument.Load url
         let разобранныйДокумент = разобратьАдилетЗанКз документ
         printfn "Разобранный документ: %A" разобранныйДокумент
-    | None, Some filePath, None ->
-        распечататьПереходы filePath
-    | None, None, Some путьФайла ->
+    | File fileResults ->
+        let путьФайла = fileResults.GetResult(FileCommandArguments.File)
+        распечататьПереходы путьФайла
+    | Transition transitionResults ->
+        let путьФайла = transitionResults.GetResult(FileCommandArguments.File)
         let линии = System.IO.File.ReadAllLines путьФайла
         for line in линии do
             let переход = line.Split('|')[1]
@@ -51,6 +70,6 @@ let main argv =
             with
             | ex ->
                 printfn "%s" переход
-    | _, _, _ ->
+    | _ ->
         printfn "Invalid arguments. Please specify either a HTML URL or a file path."
     0
