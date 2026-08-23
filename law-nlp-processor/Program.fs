@@ -117,7 +117,10 @@ let main argv =
             |> Array.map (fun путьФайла ->
                 let документ = HtmlDocument.Load путьФайла
                 let разобранныйДокумент = разобратьАдилетЗанКз документ
-                разобранныйДокумент
+                let код = Path.GetFileName(путьФайла)
+                let язык = Path.GetFileName(Path.GetDirectoryName(путьФайла))
+                let источник = $"https://adilet.zan.kz/{язык}/docs/{код}"
+                { Источник = источник; Тело = разобранныйДокумент }
             )
         use файлДляЗаписи = File.OpenWrite(финальныйПуть)
         ParquetSerializer.Serialize(документы, файлДляЗаписи)
@@ -128,27 +131,22 @@ let main argv =
                 System.IO.Directory.GetFiles путьФайла
             else
                 [|путьФайла|]
-        let обработать утверждение = 
+        let обработать источник утверждение = 
             try
                 let типизированноеУтверждение = разобратьУтверждение утверждение
                 match типизированноеУтверждение with
                 | НеспецифицированноеУтверждение _ ->
-                    printfn "%s\n===================================" утверждение
+                    printfn "%s|%s\n%s|===================================" источник утверждение источник
             with
             | ex ->
                 printfn "%s" утверждение
         for путьФайла in файлы do
-            if путьФайла.EndsWith(".txt") then
-                let линии = System.IO.File.ReadAllLines путьФайла
-                for line in линии do
-                    let переход = line.Split('|')[1]
-                    обработать переход
-            elif путьФайла.EndsWith(".parquet") then
+            if путьФайла.EndsWith(".parquet") then
                 use файлДляЧтения = File.OpenRead(путьФайла)
-                let документы = ParquetSerializer.Deserialize<ДокументАдилетЗанКз>(файлДляЧтения)
+                let документы = ParquetSerializer.Deserialize<ПодзаконныйДокумент>(файлДляЧтения)
                 for документ in документы do
-                    for утверждение in документ.Утверджения do
-                        обработать утверждение
+                    for утверждение in документ.Тело.Утверджения do
+                        обработать документ.Источник утверждение
             else
                 let документ = HtmlDocument.Load путьФайла
                 let разобранныйДокумент = разобратьАдилетЗанКз документ
