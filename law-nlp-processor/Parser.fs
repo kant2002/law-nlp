@@ -335,7 +335,7 @@ let разобратьАдилетЗанКз (документ: HtmlDocument): �
             if узел.DirectInnerText() = "" then
                 (контейнер, создаватьНовыйЭлемент)
             elif узел.Name() = "p" then
-                (контейнер @ [узел.DirectInnerText()], true)
+                (контейнер @ [узел.InnerText()], true)
             elif узел.Name() = "span" || узел.Name() = "a" then
                 if создаватьНовыйЭлемент then
                     (контейнер @ [узел.DirectInnerText()], false)
