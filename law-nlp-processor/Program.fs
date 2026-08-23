@@ -4,6 +4,7 @@ open FSharp.Data
 open Argu
 open Parquet.FSharp
 open System.IO
+open System.Text.RegularExpressions
 
 type HtmlCommandArguments =
     | Url of url: string
@@ -39,12 +40,22 @@ type CacheCommandArguments =
             | SourceDirectory _ -> "Specify a source directory."
             | Destination _ -> "Specify a destination Parquet file."
 
+type StatementCommandArguments =
+    | Source of path: string
+    | Filter of filter: string
+
+    interface IArgParserTemplate with
+        member this.Usage =
+            match this with
+            | Source _ -> "Specify a source path to process. Can be a file or directory."
+            | Filter _ -> "Specify a text which should be in the statement."
+
 type Arguments =
     | [<CliPrefix(CliPrefix.None)>] Html of ParseResults<HtmlCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] File of ParseResults<FileCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] Transition of ParseResults<TransitionCommandArguments>
     | [<CliPrefix(CliPrefix.None)>] Cache of ParseResults<CacheCommandArguments>
-    | [<CliPrefix(CliPrefix.None)>] Statement of ParseResults<TransitionCommandArguments>
+    | [<CliPrefix(CliPrefix.None)>] Statement of ParseResults<StatementCommandArguments>
 
     interface IArgParserTemplate with
         member s.Usage =
@@ -125,7 +136,7 @@ let main argv =
         use файлДляЗаписи = File.OpenWrite(финальныйПуть)
         ParquetSerializer.Serialize(документы, файлДляЗаписи)
     | Statement statementResults ->
-        let путьФайла = statementResults.GetResult(TransitionCommandArguments.Source)
+        let путьФайла = statementResults.GetResult(StatementCommandArguments.Source)
         let файлы =
             if not (File.Exists путьФайла) then
                 System.IO.Directory.GetFiles путьФайла
@@ -137,19 +148,25 @@ let main argv =
                 match типизированноеУтверждение with
                 | НеспецифицированноеУтверждение _ ->
                     printfn "%s|%s\n%s|===================================" источник утверждение источник
+                | _ -> ()
             with
             | ex ->
                 printfn "%s" утверждение
+        let фильтр = statementResults.TryGetResult(StatementCommandArguments.Filter)
+        let подходящее (утверждение: string) =
+            match фильтр with
+            | None -> true
+            | Some фильтр -> Regex.IsMatch(утверждение, фильтр, RegexOptions.IgnoreCase)
         for путьФайла in файлы do
             if путьФайла.EndsWith(".parquet") then
                 use файлДляЧтения = File.OpenRead(путьФайла)
                 let документы = ParquetSerializer.Deserialize<ПодзаконныйДокумент>(файлДляЧтения)
                 for документ in документы do
-                    for утверждение in документ.Тело.Утверджения do
+                    for утверждение in документ.Тело.Утверджения |> Seq.filter подходящее do
                         обработать документ.Источник утверждение
             else
                 let документ = HtmlDocument.Load путьФайла
                 let разобранныйДокумент = разобратьАдилетЗанКз документ
-                for утверждение in разобранныйДокумент.Утверджения do
+                for утверждение in разобранныйДокумент.Утверджения |> Seq.filter подходящее do
                     printfn "%s" утверждение
     0
