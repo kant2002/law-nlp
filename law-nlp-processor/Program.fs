@@ -75,6 +75,8 @@ let распечататьПереходы (путьФайла: string) =
 
 [<EntryPoint>]
 let main argv =
+    // На Windows по умолчанию используется кодовая страница 437, в которой кириллица превращается в "?"
+    System.Console.OutputEncoding <- System.Text.Encoding.UTF8
     let reader = EnvironmentVariableConfigurationReader() :> IConfigurationReader
     let parser = ArgumentParser.Create<Arguments>(programName = "law-nlp-processor")
     let results = parser.Parse(argv, configurationReader = reader)
