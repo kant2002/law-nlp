@@ -327,9 +327,17 @@ let разобратьУтверждение (текст: string) =
             Some (int совпадение.Groups[1].Value, подномер, совпадение.Groups[3].Value.Trim())
         else
             None
+    let (|Глава|_|) (текст: string) =
+        let совпадение = Regex.Match(текст, "^Глава\\s+(\\d+)(?:-(\\d+))?\\.\\s+(.+)$", RegexOptions.IgnoreCase)
+        if совпадение.Success then
+            let подномер = if совпадение.Groups[2].Success then Some (int совпадение.Groups[2].Value) else None
+            Some (int совпадение.Groups[1].Value, подномер, совпадение.Groups[3].Value.Trim())
+        else
+            None
     match текст with
     | Сноска текстСноски -> Сноска текстСноски
     | Статья (номер, подномер, название) -> Статья (номер, подномер, название)
+    | Глава (номер, подномер, название) -> Глава (номер, подномер, название)
     | _ ->
         НеспецифицированноеУтверждение текст
 
