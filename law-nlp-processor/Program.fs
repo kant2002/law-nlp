@@ -153,7 +153,7 @@ let main argv =
                 | _ -> ()
             with
             | ex ->
-                printfn "%s" утверждение
+                printfn "%s|%s\n%s|---------------------------" источник утверждение источник
         let фильтр = statementResults.TryGetResult(StatementCommandArguments.Filter)
         let подходящее (утверждение: string) =
             match фильтр with
