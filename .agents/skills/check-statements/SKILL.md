@@ -8,7 +8,7 @@ compatibility: Requires dotnet
 Для того чтобы проверить что все утверждения в наборе данных можно разобрать, надо запустить с выключенной телеметрией `DOTNET_CLI_TELEMETRY_OPTOUT=1` команду.
 
 ```shell
-dotnet run --project law-nlp-processor statement --source database/cache.parquet > statements.txt
+dotnet run --project law-nlp-processor statement --source database/cache_ru.parquet > statements.txt
 ```
 
 В случае если в результатах будет строки https://adilet.zan.kz/rus/docs/{failed_doc_id}|=================================== то надо проанализировать файл `database/src/rus/{failed_doc_id}` и начать выбор варианта для тестов.
