@@ -9,6 +9,7 @@
     <File Path="льготы_по_налогам_и_сборам.txt" />
   </Folder>
   <Project Path="LawNlp.Core/LawNlp.Core.fsproj" />
+  <Project Path="law-nlp-compare/law-nlp-compare.fsproj" />
   <Project Path="law-nlp-processor/law-nlp-processor.fsproj" />
   <Project Path="LawNlp.Tests/LawNlp.Tests.fsproj" Id="a03a3b64-7424-4e0f-8677-d78dd437e4e7" />
 </Solution>
