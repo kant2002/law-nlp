@@ -8,9 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Модель.fs" />
-    <Compile Include="Parser.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LawNlp.Core\LawNlp.Core.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
